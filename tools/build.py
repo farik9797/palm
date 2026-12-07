@@ -43,6 +43,31 @@ def facts(p, t):
     return out
 
 
+def tabs_html(p, t, ph, o):
+    """Вкладки на странице объекта. Без JS все панели видны подряд (tabs.js прячет лишние)."""
+    d, lang = p[t["lang"]], t["lang"]
+    cta = f'<a class="btn btn--primary" href="../contacts.html#form">{e(t["cta"])}</a>'
+    marks = sorted((q for q in PLACES if q["kind"] == "landmark" and q["city"] == p["city"]), key=lambda q: meters(p, q))[:5]
+    near = "".join(f'<div><dt><a href="{q["slug"]}.html">{e(q[lang]["name"])}</a></dt><dd>{round(meters(p, q), -1):.0f} {t["m"]}</dd></div>' for q in marks)
+    gal = ("".join(f'<li data-slot="photo"><img src="{o}{g}" alt="{e(d["name"])}, {t["photo"].lower()} {i}" loading="lazy"></li>' for i, g in enumerate(ph, 1))
+           if ph else "")
+    panels = {
+        "overview": (f'<p class="obj__desc">{e(d["desc"])}</p>' if d["desc"] else f'<p class="obj__desc obj__desc--empty">{t["no_desc"]}</p>')
+                    + dl(d["facts"][:1], ' class="facts"'),   # город, площадь и цена уже стоят справа над вкладками
+        "price": dl([f for f in d["facts"] if f[0] in ("Стоимость", "Price")], ' class="facts"') + f'<p class="tab__note">{t["price_note"]}</p>{cta}',
+        "photos": f'<ul class="tab__gallery">{gal}</ul>' if gal else f'<p class="tab__empty">{t["photos_empty"]}</p>',
+        "docs": f'<p class="tab__note">{t["docs_note"]}</p>{cta}',
+        "location": f'<h3>{t["nearby"]}</h3><dl class="facts">{near}</dl><p class="tab__note">{t["straight"].capitalize()}. {t["coords"]}: {p["lat"]}, {p["lng"]}</p>'
+                    f'<div class="obj__actions"><a class="btn btn--primary" href="../#pin={p["slug"]}">{t["show_map"]}</a>'
+                    f'<a class="btn" href="https://maps.google.com/?q={p["lat"]},{p["lng"]}">{t["gmaps"]}</a></div>',
+    }
+    bar = "".join(f'<button type="button" role="tab" id="tab-{k}" aria-controls="panel-{k}" aria-selected="{str(i == 0).lower()}"{"" if i == 0 else " tabindex=-1"}>{e(n)}</button>'
+                  for i, (k, n) in enumerate(t["tabs"]))
+    body = "".join(f'<section class="tab__panel" role="tabpanel" id="panel-{k}" aria-labelledby="tab-{k}"><h2 class="tab__title">{e(n)}</h2>{panels[k]}</section>'
+                   for k, n in t["tabs"])
+    return f'<section class="tabs container" aria-label="{t["tabs_label"]}"><div class="tabs__bar" role="tablist" aria-label="{t["tabs_label"]}">{bar}</div>{body}</section>\n'
+
+
 def dl(items, cls=""):
     return f'<dl{cls}>' + "".join(f"<div><dt>{e(a)}</dt><dd>{e(b)}</dd></div>" for a, b in items) + "</dl>"
 
@@ -238,6 +263,11 @@ def build(t):
                  else f'<div class="obj__photo obj__photo--empty" id="photo">{t["no_photo"]}</div>')
         desc = (f'<p class="obj__desc">{e(d["desc"])}</p>' if d["desc"] else f'<p class="obj__desc obj__desc--empty">{t["no_desc"]}</p>')
         info = [(t["city"], CITIES[p["city"]][lang])] + facts(p, t) + [(t["coords"], f'{p["lat"]}, {p["lng"]}')]
+        tabs = tabs_html(p, t, ph, o) if p["kind"] == "object" else ""
+        if tabs:   # у объекта описание и факты уходят во вкладки, справа остаётся коротко
+            desc = ""
+            thumbs = "" if not ph else thumbs   # пустые заглушки миниатюр не нужны: есть вкладка «Фото»
+            info = [(t["city"], CITIES[p["city"]][lang])] + [f for f in d["facts"] if f[0] != d["facts"][0][0]]
         body = f"""<main class="obj">
   <div class="container obj__in">
     <div class="obj__media">{photo}{thumbs}</div>
@@ -252,9 +282,9 @@ def build(t):
       </div>
     </div>
   </div>
-</main>"""
+{tabs}</main>"""
         (root / "objects" / f"{p['slug']}.html").write_text(shell(t, f"objects/{p['slug']}.html", f"{d['name']} | Silk Road Heritage Partners", body,
-            desc=d["desc"][:160], scripts=f'<script src="{o}gallery.js"></script>\n'))
+            desc=d["desc"][:160], scripts=f'<script src="{o}gallery.js"></script>\n' + (f'<script src="{o}tabs.js"></script>\n' if tabs else "")))
 
     # ---------- каталог ----------
     catalog = f"""<main class="page">

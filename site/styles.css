@@ -328,6 +328,26 @@ a.card__name:hover { color: var(--color-accent); }
 .office__grid > li { border-radius: var(--radius-card); }
 .office__grid > li:first-child { grid-column: span 2; }
 
+/* вкладки на странице объекта */
+.tabs { margin-top: var(--space-2xl); }
+.tabs__bar { display: flex; gap: var(--space-lg); overflow-x: auto; border-bottom: var(--rule-hair) solid var(--color-rule); scrollbar-width: none; }
+.tabs__bar::-webkit-scrollbar { display: none; }
+.tabs__bar [role=tab] { flex: none; min-height: 48px; padding: 0 var(--space-2xs); border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; background: none; color: var(--color-muted); font-size: var(--text-md); font-weight: 500; cursor: pointer; transition: color 0.2s var(--ease-out), border-color 0.2s var(--ease-out); }
+.tabs__bar [role=tab]:hover { color: var(--color-ink); }
+.tabs__bar [role=tab][aria-selected=true] { color: var(--color-ink); border-bottom-color: var(--color-accent); }
+.tabs__bar [role=tab]:focus-visible { outline-offset: -2px; border-radius: var(--space-2xs); }
+.tab__panel { display: grid; gap: var(--space-md); max-width: 760px; padding-top: var(--space-xl); }
+.tab__title { font-size: var(--text-2xl); }
+.js-tabs .tab__title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.tab__panel h3 { font-size: var(--text-lg); }
+.tab__panel .btn { justify-self: start; }
+.tab__note, .tab__empty { color: var(--color-ink-2); }
+.tab__empty { padding: var(--space-xl); border-radius: var(--radius-card); background: var(--color-sand); color: var(--color-sand-ink); }
+.tab__panel .facts a { color: var(--color-accent); text-decoration: none; }
+.tab__panel .facts a:hover { text-decoration: underline; }
+.tab__gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: var(--space-sm); margin: 0; padding: 0; list-style: none; }
+.tab__gallery > li { aspect-ratio: 4 / 3; border-radius: var(--radius-card); }
+
 @media (max-width: 60rem) {
   .row { grid-template-columns: minmax(0, 1fr); gap: var(--space-2xs); padding-block: var(--space-md); }
   .row__map { justify-self: start; margin-top: var(--space-xs); }
