@@ -23,18 +23,19 @@
 </header>
 <main class="obj">
   <div class="container obj__in">
-    <div class="obj__media"><div class="obj__photo obj__photo--empty" id="photo">Здесь будет фото объекта</div><div class="thumbs"><span class="thumbs__empty">Фото</span><span class="thumbs__empty">Фото</span><span class="thumbs__empty">Фото</span><span class="thumbs__empty">Фото</span></div></div>
+    <div class="obj__media"><div class="obj__photo obj__photo--empty" id="photo">Здесь будет фото объекта</div></div>
     <div class="obj__info">
       <p class="obj__kind">Объект</p>
       <h1>Участок 3000 м² в старом городе</h1>
-      <p class="obj__desc">Участок 30 соток в центре старого города, недалеко от Регистана и других памятников. Подойдёт под большую гостиницу или клинику.</p>
-      <dl class="facts"><div><dt>Город</dt><dd>Самарканд</dd></div><div><dt>Тип</dt><dd>Земельный участок</dd></div><div><dt>Площадь</dt><dd>30 сот., 3000 м²</dd></div><div><dt>Стоимость</dt><dd>по запросу</dd></div><div><dt>Ближайший ориентир</dt><dd>Регистан, 710 м</dd></div><div><dt>Координаты</dt><dd>39.654197, 66.984028</dd></div></dl>
+      
+      <dl class="facts"><div><dt>Город</dt><dd>Самарканд</dd></div><div><dt>Площадь</dt><dd>30 сот., 3000 м²</dd></div><div><dt>Стоимость</dt><dd>по запросу</dd></div></dl>
       <div class="obj__actions">
         <a class="btn btn--primary" href="../#pin=samarkand-6">Показать на карте</a>
         <a class="btn" href="../catalog.html">Все объекты</a>
       </div>
     </div>
   </div>
+<section class="tabs container" aria-label="Сведения об объекте"><div class="tabs__bar" role="tablist" aria-label="Сведения об объекте"><button type="button" role="tab" id="tab-overview" aria-controls="panel-overview" aria-selected="true">Обзор</button><button type="button" role="tab" id="tab-price" aria-controls="panel-price" aria-selected="false" tabindex=-1>Цена</button><button type="button" role="tab" id="tab-photos" aria-controls="panel-photos" aria-selected="false" tabindex=-1>Фото</button><button type="button" role="tab" id="tab-docs" aria-controls="panel-docs" aria-selected="false" tabindex=-1>Документы</button><button type="button" role="tab" id="tab-location" aria-controls="panel-location" aria-selected="false" tabindex=-1>Расположение</button></div><section class="tab__panel" role="tabpanel" id="panel-overview" aria-labelledby="tab-overview"><h2 class="tab__title">Обзор</h2><p class="obj__desc">Участок 30 соток в центре старого города, недалеко от Регистана и других памятников. Подойдёт под большую гостиницу или клинику.</p><dl class="facts"><div><dt>Тип</dt><dd>Земельный участок</dd></div></dl></section><section class="tab__panel" role="tabpanel" id="panel-price" aria-labelledby="tab-price"><h2 class="tab__title">Цена</h2><dl class="facts"><div><dt>Стоимость</dt><dd>по запросу</dd></div></dl><p class="tab__note">Цену и условия сделки сообщаем по запросу.</p><a class="btn btn--primary" href="../contacts.html#form">Обсудить проект</a></section><section class="tab__panel" role="tabpanel" id="panel-photos" aria-labelledby="tab-photos"><h2 class="tab__title">Фото</h2><p class="tab__empty">Фото этого объекта скоро появятся.</p></section><section class="tab__panel" role="tabpanel" id="panel-docs" aria-labelledby="tab-docs"><h2 class="tab__title">Документы</h2><p class="tab__note">Список документов по этому объекту отправим по запросу.</p><a class="btn btn--primary" href="../contacts.html#form">Обсудить проект</a></section><section class="tab__panel" role="tabpanel" id="panel-location" aria-labelledby="tab-location"><h2 class="tab__title">Расположение</h2><h3>Памятники рядом</h3><dl class="facts"><div><dt><a href="registan.html">Регистан</a></dt><dd>710 м</dd></div><div><dt><a href="bibi-khanym.html">Мечеть Биби-Ханым</a></dt><dd>800 м</dd></div><div><dt><a href="shah-i-zinda.html">Шахи-Зинда</a></dt><dd>980 м</dd></div><div><dt><a href="gur-emir.html">Гур-Эмир</a></dt><dd>1430 м</dd></div></dl><p class="tab__note">Расстояние по прямой. Координаты: 39.654197, 66.984028</p><div class="obj__actions"><a class="btn btn--primary" href="../#pin=samarkand-6">Показать на карте</a><a class="btn" href="https://maps.google.com/?q=39.654197,66.984028">Открыть в Google Maps</a></div></section></section>
 </main>
 <footer class="foot">
   <div class="container foot__in">
@@ -46,5 +47,6 @@
 <script>window.SR = { lang: "ru", more: "Подробнее", noPhoto: "Здесь будет фото объекта", asset: "../../" };</script>
 <script src="../../motion.js"></script>
 <script src="../../gallery.js"></script>
+<script src="../../tabs.js"></script>
 </body>
 </html>
