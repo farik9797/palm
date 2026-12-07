@@ -7,9 +7,9 @@
   root.classList.add('js-motion');
 
   // группы, которые появляются лесенкой: индекс внутри группы задаёт задержку
-  const GROUPS = ['.services__list > li', '.steps > li', '.cities > li', '.facts > div', '.thumbs > *'];
+  const GROUPS = ['.services__list > li', '.steps > li', '.cities > li', '.facts > div', '.thumbs > *', '.office__grid > li'];
   const SINGLE = ['.sec h2', '.services__lead', '.index__head', '.page__head', '.about__text > *', '.about__photo',
-                  '.company h2', '.how h2', '.contacts__info > *', '.form', '.obj__media', '.obj__info > :not(.facts)', '.band__in > *'];
+                  '.company h2', '.how h2', '.contacts__info > *', '.form', '.office h2', '.obj__media', '.obj__info > :not(.facts)', '.band__in > *'];
   const els = new Set();
   GROUPS.forEach((sel) => document.querySelectorAll(sel).forEach((el) => {
     el.style.setProperty('--i', Math.min([...el.parentElement.children].indexOf(el), 8));

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Собирает сайт Silk Road из tools/content.py: английская версия в site/, русская в site/ru/.
+"""Собирает сайт Silk Road Heritage Partners из tools/content.py: английская версия в site/, русская в site/ru/.
 
 Запуск из корня проекта:  python3 tools/build.py
 Страницы: index, catalog, about, contacts, credits и objects/<slug>.html на каждом языке.
@@ -9,7 +9,7 @@ import html, json, math, shutil, sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from content import CITIES, PLACES, UI
+from content import CITIES, OFFICE, PLACES, UI
 
 SITE = Path(__file__).resolve().parent.parent / "site"
 credits = json.loads((SITE / "img" / "credits.json").read_text())
@@ -76,7 +76,7 @@ def shell(t, path, title, body, scripts="", head="", desc="", robots=""):
 <body>
 <header class="nav">
   <div class="container nav__in">
-    <a class="nav__mark" href="{home or './'}">Silk Road</a>
+    <a class="nav__mark" href="{home or './'}">Silk Road Heritage Partners</a>
     <ul class="nav__links">{links}</ul>
     <a class="nav__lang" href="{other_url or './'}" hreflang="{t['other']}" lang="{t['other']}" aria-label="{t['other_label']}">{t['short']}</a>
     <details class="nav__menu"><summary>{t['menu']}</summary><ul>{links}</ul></details>
@@ -86,7 +86,7 @@ def shell(t, path, title, body, scripts="", head="", desc="", robots=""):
 {body}
 <footer class="foot">
   <div class="container foot__in">
-    <div class="foot__brand"><p class="foot__mark">Silk Road</p><p class="foot__line">{t['brand_line']}</p></div>
+    <div class="foot__brand"><p class="foot__mark">Silk Road Heritage Partners</p><p class="foot__line">{t['brand_line']}</p></div>
     <ul class="foot__links">{links}</ul>
     <ul class="foot__meta"><li><a href="{other_url or './'}" hreflang="{t['other']}" lang="{t['other']}">{t['other_label']}</a></li><li><a href="{home}credits.html">{t['credits']}</a></li></ul>
   </div>
@@ -102,7 +102,7 @@ def band(t, home, asset):
     return f"""<section class="band">
   <div class="container band__in">
     <h2>{e(t['band_h'])}</h2>
-    <p class="band__line">Silk Road — {t['brand_line']}.</p>
+    <p class="band__line">Silk Road Heritage Partners — {t['brand_line']}.</p>
     <a class="btn btn--light" href="{home}contacts.html#form">{e(t['cta'])}</a>
   </div>
 </section>"""
@@ -161,7 +161,7 @@ def build(t):
 <section class="hero" id="hero" aria-labelledby="h-hero">
   <div class="hero__stage">
     <div class="hero__copy" id="hero-copy">
-      <p class="hero__eyebrow">Silk Road — {t['brand_line']}</p>
+      <p class="hero__eyebrow">Silk Road Heritage Partners — {t['brand_line']}</p>
       <h1 id="h-hero">{e(t['h1'])}</h1>
       <p class="lead">{e(t['lead'])}</p>
       <div class="hero__actions">
@@ -253,7 +253,7 @@ def build(t):
     </div>
   </div>
 </main>"""
-        (root / "objects" / f"{p['slug']}.html").write_text(shell(t, f"objects/{p['slug']}.html", f"{d['name']} | Silk Road", body,
+        (root / "objects" / f"{p['slug']}.html").write_text(shell(t, f"objects/{p['slug']}.html", f"{d['name']} | Silk Road Heritage Partners", body,
             desc=d["desc"][:160], scripts=f'<script src="{o}gallery.js"></script>\n'))
 
     # ---------- каталог ----------
@@ -286,7 +286,7 @@ def build(t):
         <p class="lead">{e(t['about_lead'])}</p>
         {paras}
       </div>
-      <div class="about__photo">{t['about_photo']}</div>
+      <div class="about__photo" data-slot="photo"><img src="{a0}{OFFICE['photos'][0]}" alt="{e(t['office_alt'])}"></div>
     </div>
     <section class="company" aria-labelledby="h-company">
       <h2 id="h-company">{t['company_h']}</h2>
@@ -309,7 +309,7 @@ def build(t):
     <div class="contacts">
       <div class="contacts__info">
         <h1>{t['contact_h']}</h1>
-        {dl([(s, t['tbc']) for s in t['contact_facts']], ' class="facts"')}
+        <dl class="facts">{"".join(f"<div><dt>{e(x)}</dt><dd>{t['tbc']}</dd></div>" for x in t['contact_facts'][:-1])}<div><dt>{e(t['contact_facts'][-1])}</dt><dd>{t['office_city']}, <a href="https://maps.google.com/?q={OFFICE['lat']},{OFFICE['lng']}">{t['office_map']}</a></dd></div></dl>
       </div>
       <form class="form" id="form" novalidate data-err="{e(t['f_err'])}" data-ok="{e(t['f_ok'])}">
         <h2>{t['form_h']}</h2>
@@ -323,6 +323,10 @@ def build(t):
         <p class="form__note" id="form-note" role="status" hidden></p>
       </form>
     </div>
+    <section class="office" aria-labelledby="h-office">
+      <h2 id="h-office">{t['office_h']}</h2>
+      <ul class="office__grid">{"".join(f'<li data-slot="photo"><img src="{a0}{ph}" alt="{e(t["office_alt"])}, {t["photo"].lower()} {n}" loading="lazy"></li>' for n, ph in enumerate(OFFICE["photos"], 1))}</ul>
+    </section>
   </div>
 </main>"""
     (root / "contacts.html").write_text(shell(t, "contacts.html", t["contact_title"], contacts, desc=t["about_lead"],
@@ -333,7 +337,7 @@ def build(t):
     rows = ""
     for key, c in credits.items():
         owner = names.get(key) or names.get(key.rsplit("-", 1)[0]) or key
-        rows += (f'<li class="row"><span class="row__kind">{e(owner)}</span><h3>{e(c["author"])}</h3>'
+        rows += (f'<li class="row"><span class="row__kind">{e(owner)}</span><h2>{e(c["author"])}</h2>'
                  f'<dl><div><dt>{t["license"]}</dt><dd>{e(c["license"])}</dd></div>'
                  f'<div><dt>{t["source"]}</dt><dd><a href="{e(c["page"])}">Wikimedia Commons</a></dd></div></dl></li>\n')
     cr = f"""<main><section class="index"><div class="container">

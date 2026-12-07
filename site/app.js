@@ -218,7 +218,23 @@
     city = next; applyFilter(); window.srReplay?.(rows);
     finish(); pinned = null; close();
     map.setMaxBounds(null);
-    const go = () => { map.jumpTo(tilted()); map.setMaxBounds(C0().bounds); mapEl.classList.remove('is-switching'); };
+    // масштаб под объекты города: все метки помещаются в экран любой ширины
+    const go = () => {
+      map.setMaxBounds(C0().bounds);
+      const own = pins.filter((p) => p.city === city), objs = own.filter((p) => p.kind === 'object');
+      const pts = (objs.length > 1 ? objs : own).map((p) => p.lngLat);
+      if (pts.length < 2) map.jumpTo(tilted());
+      else {
+        const b = pts.reduce((acc, ll) => acc.extend(ll), new maplibregl.LngLatBounds(pts[0], pts[0]));
+        const P = pad();   // место под заголовок поверх карты: масштаб считаем с ним, центр — без него
+        map.setPadding({ top: 0, right: 0, bottom: 0, left: 0 });
+        const m = { bottom: 40, left: 40, right: 40 };
+        const fit = map.cameraForBounds(b, { padding: { top: 70, ...m }, bearing: -24, pitch: 60 });
+        const z = map.cameraForBounds(b, { padding: { top: P.top + 70, bottom: 40, left: P.left + 40, right: P.right + 40 }, bearing: -24, pitch: 60 });
+        map.jumpTo({ center: fit.center, zoom: Math.min(z.zoom, C0().zoom), bearing: -24, pitch: 60, padding: P });
+      }
+      mapEl.classList.remove('is-switching');
+    };
     if (instant || reduce) return go();
     mapEl.classList.add('is-switching');
     setTimeout(go, 260);

@@ -1,32 +1,66 @@
-"""Контент сайта Silk Road на двух языках. Правьте здесь и запускайте: python3 tools/build.py
+"""Контент сайта Silk Road Heritage Partners на двух языках. Правьте здесь и запускайте: python3 tools/build.py
 
 PLACES — метки на карте. kind: object (объект на продажу) или landmark (ориентир).
-Демо-объекты заменить на реальные, когда клиент пришлёт список. Факты ориентиров не сверены по источникам.
+Факты ориентиров не сверены по источникам.
 Координаты ориентиров — OpenStreetMap (Nominatim), 25.11.2026.
 """
 
 CITIES = {
     "bukhara":   {"en": "Bukhara",   "ru": "Бухара",    "flat": [64.4168, 39.7742], "tilt": [64.4185, 39.7745], "zoom": 14.5, "bounds": [[64.30, 39.70], [64.53, 39.85]], "photo": "img/kalyan.jpg"},
-    "samarkand": {"en": "Samarkand", "ru": "Самарканд", "flat": [66.9780, 39.6565], "tilt": [66.9790, 39.6570], "zoom": 14.3, "bounds": [[66.85, 39.58], [67.10, 39.73]], "photo": "img/registan.jpg"},
+    "samarkand": {"en": "Samarkand", "ru": "Самарканд", "flat": [66.9680, 39.6510], "tilt": [66.9690, 39.6505], "zoom": 13.7, "bounds": [[66.85, 39.58], [67.10, 39.73]], "photo": "img/registan.jpg"},
     "khiva":     {"en": "Khiva",     "ru": "Хива",      "flat": [60.3590, 41.3780], "tilt": [60.3592, 41.3782], "zoom": 15.4, "bounds": [[60.30, 41.34], [60.42, 41.42]], "photo": "img/itchan-kala.jpg"},
 }
 
+OFFICE = {"lat": 39.760164, "lng": 64.446094, "photos": [f"img/office-{i}.jpg" for i in range(1, 8)]}  # фото и точка от клиента, 07.12.2026
+
 L = lambda name, facts, desc: {"name": name, "facts": facts, "desc": desc}
 
-def demo(slug, city, lng, lat, house):
-    t_en, t_ru = ("Old house", "Старый дом") if house else ("Land plot", "Земельный участок")
-    c = CITIES[city]
+def plot(slug, city, lng, lat, m2, ru_name, en_name, ru_desc, en_desc, building=False):
+    """Объект клиента: участок или здание. Площадь в м² (1 сотка = 100 м²), цена по запросу."""
+    t_ru, t_en = ("Здание", "Building") if building else ("Земельный участок", "Land plot")
+    sot = f"{m2 / 100:g}".replace(".", ",")
     return {"slug": slug, "kind": "object", "city": city, "lng": lng, "lat": lat,
-            "en": L(f"Demo: {t_en.lower()}, {c['en']}", [("Type", t_en), ("Area", "on request"), ("Price", "on request")], ""),
-            "ru": L(f"Демо: {t_ru.lower()}, {c['ru']}", [("Тип", t_ru), ("Площадь", "по запросу"), ("Стоимость", "по запросу")], "")}
+            "en": L(en_name, [("Type", t_en), ("Area", f"{m2} m²"), ("Price", "on request")], en_desc),
+            "ru": L(ru_name, [("Тип", t_ru), ("Площадь", f"{sot} сот., {m2} м²"), ("Стоимость", "по запросу")], ru_desc)}
 
+# Объекты Silk Road Heritage Partners, присланы 07.12.2026 (Telegram): координаты и описания клиента, фото объектов пока нет.
 PLACES = [
-    demo("bukhara-1", "bukhara", 64.4238, 39.7712, True),
-    demo("bukhara-2", "bukhara", 64.4128, 39.7732, False),
-    demo("samarkand-1", "samarkand", 66.9728, 39.6522, True),
-    demo("samarkand-2", "samarkand", 66.9832, 39.6590, False),
-    demo("khiva-1", "khiva", 60.3556, 41.3768, True),
-    demo("khiva-2", "khiva", 60.3626, 41.3797, False),
+    plot("bukhara-1", "bukhara", 64.413464, 39.773713, 280, "Участок 280 м², старый город", "280 m² plot in the old town",
+         "Участок в старом городе Бухары. Пешком 4 минуты до минарета Калян, 7–8 минут до Ляби-Хауза и около 10 минут до крепости Арк.",
+         "A plot in the old town of Bukhara. A 4-minute walk to the Kalyan Minaret, 7–8 minutes to Lyabi-Hauz and about 10 minutes to the Ark."),
+    plot("bukhara-2", "bukhara", 64.419777, 39.779141, 370, "Участок 370 м², старый город", "370 m² plot in the old town",
+         "Участок в старом городе, по размеру подходит под проект гостиницы. Пешком 12 минут до Ляби-Хауза, 15–16 минут до минарета Калян, 20 минут до крепости Арк.",
+         "A plot in the old town, large enough for a hotel project. A 12-minute walk to Lyabi-Hauz, 15–16 minutes to the Kalyan Minaret, 20 minutes to the Ark."),
+    plot("bukhara-3", "bukhara", 64.420153, 39.769147, 350, "Участок 350 м² у Ляби-Хауза", "350 m² plot near Lyabi-Hauz",
+         "Участок в старом городе, на месте, где много туристов. Пешком 5 минут до Ляби-Хауза, 10 минут до минарета Калян, 15–17 минут до крепости Арк.",
+         "A plot in the old town, in an area busy with tourists. A 5-minute walk to Lyabi-Hauz, 10 minutes to the Kalyan Minaret, 15–17 minutes to the Ark."),
+    plot("samarkand-1", "samarkand", 66.982300, 39.656987, 340, "Участок 340 м² у Регистана", "340 m² plot near the Registan",
+         "Участок под гостиницу в 5 минутах пешком от Регистана. До мечети Биби-Ханым и Сиабского базара 10 минут, до мавзолея Гур-Эмир 17–20 минут.",
+         "A plot for a hotel, a 5-minute walk from the Registan. Bibi-Khanym Mosque and Siab Bazaar are 10 minutes away, the Gur-Emir mausoleum 17–20 minutes."),
+    plot("samarkand-2", "samarkand", 66.978345, 39.658830, 330, "Участок 330 м² у Биби-Ханым", "330 m² plot near Bibi-Khanym",
+         "Участок совсем рядом с мечетью Биби-Ханым: до неё 5 минут пешком. До Сиабского базара 6 минут, до Регистана 8.",
+         "A plot right next to Bibi-Khanym Mosque, a 5-minute walk away. Siab Bazaar is 6 minutes on foot, the Registan 8."),
+    plot("samarkand-3", "samarkand", 66.972839, 39.659363, 340, "Участок 340 м², ул. Имама аль-Бухари", "340 m² plot on Imam al-Bukhari Street",
+         "Участок вдоль улицы Имама аль-Бухари, удобное место под гостиницу.",
+         "A plot along Imam al-Bukhari Street, a convenient site for a hotel."),
+    plot("samarkand-4", "samarkand", 66.962740, 39.639620, 600, "Участок 600 м² с автобусной стоянкой", "600 m² plot with coach parking",
+         "Участок под гостиницу вдоль дороги, в центре города. Есть отдельная стоянка на 3–4 автобуса.",
+         "A plot for a hotel along the road in the city centre, with separate parking for 3–4 coaches."),
+    plot("samarkand-5", "samarkand", 66.972874, 39.659301, 1700, "Участок 1700 м² в центре города", "1,700 m² plot in the city centre",
+         "Участок под большую гостиницу в самом центре Самарканда. По центральной улице можно дойти пешком до старого города и памятников.",
+         "A plot for a large hotel in the very centre of Samarkand. The central street leads on foot to the old town and its monuments."),
+    plot("samarkand-6", "samarkand", 66.984028, 39.654197, 3000, "Участок 3000 м² в старом городе", "3,000 m² plot in the old town",
+         "Участок 30 соток в центре старого города, недалеко от Регистана и других памятников. Подойдёт под большую гостиницу или клинику.",
+         "A 3,000 m² plot in the centre of the old town, close to the Registan and other monuments. Suitable for a large hotel or a clinic."),
+    plot("samarkand-7", "samarkand", 66.961121, 39.645582, 150, "Участок 150 м² на Бульваре", "150 m² plot on the Boulevard",
+         "Участок на Бульваре, в центре города, вдоль дороги. Можно докупить соседний участок такого же размера. Подходит под любой бизнес.",
+         "A plot on the Boulevard in the city centre, along the road. The neighbouring plot of the same size can be bought as well. Suits any business."),
+    plot("samarkand-8", "samarkand", 66.958886, 39.642710, 200, "Трёхэтажное здание на Бульваре", "Three-storey building on the Boulevard",
+         "Здание в три этажа на участке 2 сотки, на Бульваре, вдоль дороги. Подходит под любой бизнес.",
+         "A three-storey building on a 200 m² plot on the Boulevard, along the road. Suits any business.", building=True),
+    plot("samarkand-9", "samarkand", 66.949206, 39.657315, 640, "Участок 640 м² в районе Динамо", "640 m² plot in the Dinamo area",
+         "Участок напротив гостиницы «Alexandr». Сквозной, земля выкуплена в частную собственность. Рядом парковка на 10 автобусов. Подходит под гостиницу или клинику.",
+         "A plot opposite the Alexandr hotel. It runs through the block, and the land is privately owned. There is parking for 10 coaches nearby. Suitable for a hotel or a clinic."),
 
     # --- Бухара ---
     {"slug": "ark", "kind": "landmark", "city": "bukhara", "lng": 64.4111, "lat": 39.7779, "gallery": 4,
@@ -127,8 +161,8 @@ UI = {
         "brand_line": "Your Trusted Partner in Uzbekistan",
         "nav": [("Map", ""), ("Properties", "catalog.html"), ("Services", "#services"), ("About", "about.html"), ("Contact", "contacts.html")],
         "menu": "Menu", "cta": "Discuss a project", "credits": "Photo credits",
-        "title": "Silk Road: hotel property in Bukhara, Samarkand and Khiva",
-        "desc": "Silk Road helps foreign investors buy old houses and land plots near historic monuments of Uzbekistan and build hotels on a turnkey basis.",
+        "title": "Silk Road Heritage Partners: hotel property in Bukhara, Samarkand and Khiva",
+        "desc": "Silk Road Heritage Partners helps foreign investors buy old houses and land plots near historic monuments of Uzbekistan and build hotels on a turnkey basis.",
         "h1": "Hotel property in the old cities of Uzbekistan",
         "lead": "We find old houses and plots next to the monuments of Bukhara, Samarkand and Khiva, close the deal and build your hotel turnkey.",
         "see": "View properties", "map_label": "3D map with properties and landmarks", "nojs": "The map needs JavaScript. The list of properties is further down the page.",
@@ -165,25 +199,26 @@ UI = {
         "show_map": "Show on map", "all_props": "All properties", "coords": "Coordinates", "city": "City",
         "no_photo": "Property photo coming soon", "no_desc": "Property description coming soon", "photo": "Photo",
         "more": "Details",
-        "catalog_title": "Properties in Bukhara, Samarkand and Khiva | Silk Road", "catalog_h": "Properties",
+        "catalog_title": "Properties in Bukhara, Samarkand and Khiva | Silk Road Heritage Partners", "catalog_h": "Properties",
         "catalog_desc": "Old houses and land plots for hotels in Bukhara, Samarkand and Khiva, and the landmarks around them.",
         "tbc": "[to be confirmed]",
-        "about_title": "About Silk Road", "about_h": "About Silk Road",
-        "about_lead": "Silk Road helps foreign investors buy property in the historic quarters of Bukhara, Samarkand and Khiva and build hotels for tourists there.",
+        "about_title": "About Silk Road Heritage Partners", "about_h": "About Silk Road Heritage Partners",
+        "about_lead": "Silk Road Heritage Partners helps foreign investors buy property in the historic quarters of Bukhara, Samarkand and Khiva and build hotels for tourists there.",
         "about_p": [
             "We act as the investor's local partner: we represent your interests, negotiate, hire contractors and run everything on the ground. You do not need to live in Uzbekistan to follow the project. You get reports: how the work is going, what was bought, how much was spent.",
             "We know the local property market and the prices of building materials, and we use that to keep the budget under control. We want a long-term partnership, which is only possible when the investor trusts the numbers in our reports.",
         ],
         "stats": ["Founded", "Projects completed", "Legal entity", "Team"],
         "about_photo": "Office or team photo coming soon",
-        "contact_title": "Contact | Silk Road", "contact_h": "Contact",
+        "office_h": "Our office in Bukhara", "office_city": "Bukhara", "office_map": "Open on the map", "office_alt": "Silk Road Heritage Partners office in Bukhara",
+        "contact_title": "Contact | Silk Road Heritage Partners", "contact_h": "Contact",
         "contact_facts": ["Phone", "WhatsApp / Telegram", "Email", "Office"],
         "form_h": "Discuss a project", "f_name": "Name", "f_email": "Email", "f_phone": "Phone or WhatsApp",
         "f_city": "City", "f_city_any": "Not decided yet", "f_need": "What you need",
         "f_needs": ["Find a property", "Build a hotel", "Everything turnkey"], "f_msg": "Message", "f_send": "Send request",
         "f_err": "Please enter your name and email or phone.",
         "f_ok": "This is a mock-up: the request was not sent anywhere yet. Delivery to email or a CRM will be connected later.",
-        "credits_title": "Silk Road: photo credits and map data", "credits_h": "Photo credits",
+        "credits_title": "Silk Road Heritage Partners: photo credits and map data", "credits_h": "Photo credits",
         "credits_map": 'Map data: <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, tiles by <a href="https://openfreemap.org">OpenFreeMap</a>.',
         "source": "Source", "license": "Licence",
     },
@@ -192,8 +227,8 @@ UI = {
         "brand_line": "Your Trusted Partner in Uzbekistan",
         "nav": [("Карта", ""), ("Объекты", "catalog.html"), ("Услуги", "#services"), ("О компании", "about.html"), ("Контакты", "contacts.html")],
         "menu": "Меню", "cta": "Обсудить проект", "credits": "Авторы фото",
-        "title": "Silk Road: недвижимость под гостиницы в Бухаре, Самарканде и Хиве",
-        "desc": "Silk Road помогает иностранным инвесторам купить старый дом или участок рядом с памятниками Узбекистана и построить гостиницу под ключ.",
+        "title": "Silk Road Heritage Partners: недвижимость под гостиницы в Бухаре, Самарканде и Хиве",
+        "desc": "Silk Road Heritage Partners помогает иностранным инвесторам купить старый дом или участок рядом с памятниками Узбекистана и построить гостиницу под ключ.",
         "h1": "Недвижимость под гостиницы в старых городах Узбекистана",
         "lead": "Находим старые дома и участки рядом с памятниками Бухары, Самарканда и Хивы, оформляем сделку и строим гостиницу под ключ.",
         "see": "Смотреть объекты", "map_label": "3D-карта с объектами и ориентирами", "nojs": "Карта работает со включённым JavaScript. Список объектов есть ниже на странице.",
@@ -230,25 +265,26 @@ UI = {
         "show_map": "Показать на карте", "all_props": "Все объекты", "coords": "Координаты", "city": "Город",
         "no_photo": "Здесь будет фото объекта", "no_desc": "Здесь будет описание объекта", "photo": "Фото",
         "more": "Подробнее",
-        "catalog_title": "Объекты в Бухаре, Самарканде и Хиве | Silk Road", "catalog_h": "Объекты",
+        "catalog_title": "Объекты в Бухаре, Самарканде и Хиве | Silk Road Heritage Partners", "catalog_h": "Объекты",
         "catalog_desc": "Старые дома и участки под гостиницы в Бухаре, Самарканде и Хиве и ориентиры вокруг них.",
         "tbc": "[уточнить]",
-        "about_title": "О компании Silk Road", "about_h": "О компании Silk Road",
-        "about_lead": "Silk Road помогает иностранным инвесторам покупать недвижимость в исторических кварталах Бухары, Самарканда и Хивы и строить там гостиницы для туристов.",
+        "about_title": "О компании Silk Road Heritage Partners", "about_h": "О компании Silk Road Heritage Partners",
+        "about_lead": "Silk Road Heritage Partners помогает иностранным инвесторам покупать недвижимость в исторических кварталах Бухары, Самарканда и Хивы и строить там гостиницы для туристов.",
         "about_p": [
             "Мы работаем местным партнёром инвестора: представляем его интересы, ведём переговоры, нанимаем подрядчиков и организуем всё на месте. Чтобы следить за проектом, жить в Узбекистане не нужно. Инвестор получает отчёты: как идут работы, что куплено, сколько потрачено.",
             "Мы знаем местный рынок недвижимости и цены на стройматериалы и за счёт этого держим бюджет под контролем. Нам интересно долгое сотрудничество, а оно возможно, только когда инвестор доверяет цифрам в наших отчётах.",
         ],
         "stats": ["Год основания", "Реализовано проектов", "Юрлицо", "Команда"],
         "about_photo": "Здесь будет фото офиса или команды",
-        "contact_title": "Контакты | Silk Road", "contact_h": "Контакты",
+        "office_h": "Наш офис в Бухаре", "office_city": "Бухара", "office_map": "Открыть на карте", "office_alt": "Офис Silk Road Heritage Partners в Бухаре",
+        "contact_title": "Контакты | Silk Road Heritage Partners", "contact_h": "Контакты",
         "contact_facts": ["Телефон", "WhatsApp / Telegram", "Почта", "Офис"],
         "form_h": "Обсудить проект", "f_name": "Имя", "f_email": "Почта", "f_phone": "Телефон или WhatsApp",
         "f_city": "Город", "f_city_any": "Пока не выбрал", "f_need": "Что нужно",
         "f_needs": ["Найти объект", "Построить гостиницу", "Всё под ключ"], "f_msg": "Сообщение", "f_send": "Отправить заявку",
         "f_err": "Укажите имя и почту или телефон.",
         "f_ok": "Это макет: заявка пока никуда не отправлена. Отправку подключим к почте или CRM.",
-        "credits_title": "Silk Road: авторы фото и данные карты", "credits_h": "Авторы фото",
+        "credits_title": "Silk Road Heritage Partners: авторы фото и данные карты", "credits_h": "Авторы фото",
         "credits_map": 'Данные карты: участники <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, тайлы <a href="https://openfreemap.org">OpenFreeMap</a>.',
         "source": "Источник", "license": "Лицензия",
     },

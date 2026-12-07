@@ -7,3 +7,5 @@ password.md
 
 .hallmark/
 .claude/
+client/
+.playwright-mcp/
