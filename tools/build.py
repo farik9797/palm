@@ -9,7 +9,7 @@ import html, json, math, shutil, sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from content import CITIES, OFFICE, PLACES, UI
+from content import CITIES, OFFICE, PLACES, UI, VIDEOS, WORKS
 
 SITE = Path(__file__).resolve().parent.parent / "site"
 credits = json.loads((SITE / "img" / "credits.json").read_text())
@@ -20,7 +20,7 @@ MAPLIBRE = "https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl"
 def shots(p):
     """Список фото объекта: главное первым."""
     if p["kind"] == "object":
-        return []
+        return p.get("photos", [])
     n = p.get("gallery", 1)
     name = lambda i: f"img/{p['slug']}.jpg" if i == 1 else f"img/{p['slug']}-{i}.jpg"
     return [name(i) for i in p.get("order", range(1, n + 1))] + p.get("extra", [])
@@ -66,6 +66,12 @@ def tabs_html(p, t, ph, o):
     body = "".join(f'<section class="tab__panel" role="tabpanel" id="panel-{k}" aria-labelledby="tab-{k}"><h2 class="tab__title">{e(n)}</h2>{panels[k]}</section>'
                    for k, n in t["tabs"])
     return f'<section class="tabs container" aria-label="{t["tabs_label"]}"><div class="tabs__bar" role="tablist" aria-label="{t["tabs_label"]}">{bar}</div>{body}</section>\n'
+
+
+def works_grid(t, a0, photos, cls=""):
+    # первое фото крупное: 5 фото (главная) и 14 (о компании) заполняют сетку без пустых ячеек
+    return f'<ul class="works__grid{cls}">' + "".join(
+        f'<li data-slot="photo"><img src="{a0}{ph}" alt="{e(t["works_alt"])}, {t["photo"].lower()} {i}" loading="lazy"></li>' for i, ph in enumerate(photos, 1)) + "</ul>"
 
 
 def dl(items, cls=""):
@@ -181,6 +187,10 @@ def build(t):
         f'<span class="city__photo" data-slot="photo"><img src="{a0}{c["photo"]}" alt="" loading="lazy"></span>'
         f'<span class="city__cap"><span class="city__name">{c[lang]}</span><span class="city__map">{t["on_map"]}</span></span></button><p>{e(t["city_text"][k])}</p></li>'
         for k, c in CITIES.items())
+    videos = "".join(
+        f'<li><button type="button" class="video" data-yt="{vid}" aria-label="{e(t["video_play"])}: {CITIES[c][lang]}">'
+        f'<img src="https://i.ytimg.com/vi/{vid}/hqdefault.jpg" alt="" loading="lazy"><span class="video__play">{e(t["video_play"])}</span></button>'
+        f'<p>{CITIES[c][lang]}</p></li>' for c, vid in VIDEOS)
     cities_js = json.dumps({k: {x: c[x] for x in ("flat", "tilt", "zoom", "bounds")} for k, c in CITIES.items()})
     index = f"""<main id="top">
 <section class="hero" id="hero" aria-labelledby="h-hero">
@@ -225,6 +235,23 @@ def build(t):
   </div>
 </section>
 
+<section class="sec sec--sand" aria-labelledby="h-works">
+  <div class="container">
+    <h2 id="h-works">{e(t['works_h'])}</h2>
+    <p class="works__lead">{e(t['works_lead'])}</p>
+    {works_grid(t, a0, WORKS[:5])}
+    <a class="btn" href="about.html#works">{e(t['works_all'])}</a>
+  </div>
+</section>
+
+<section class="sec" aria-labelledby="h-videos">
+  <div class="container">
+    <h2 id="h-videos">{e(t['videos_h'])}</h2>
+    <ul class="videos">{videos}</ul>
+    <p class="videos__note">{e(t['video_note'])}</p>
+  </div>
+</section>
+
 <section class="index" id="index" aria-labelledby="h-index">
   <div class="container">
     <div class="index__head">
@@ -245,7 +272,7 @@ def build(t):
 """ + band(t, "", a0)
     (root / "index.html").write_text(shell(t, "index.html", t["title"], index, desc=t["desc"],
         head=f'<link rel="stylesheet" href="{MAPLIBRE}.css">\n',
-        scripts=f'<script>window.SR_CITIES = {cities_js};</script>\n<script src="{MAPLIBRE}.js"></script>\n<script src="{a0}app.js"></script>\n'))
+        scripts=f'<script>window.SR_CITIES = {cities_js};</script>\n<script src="{MAPLIBRE}.js"></script>\n<script src="{a0}app.js"></script>\n<script src="{a0}videos.js"></script>\n'))
 
     # ---------- страницы объектов ----------
     for p in PLACES:
@@ -320,7 +347,12 @@ def build(t):
     </div>
     <section class="company" aria-labelledby="h-company">
       <h2 id="h-company">{t['company_h']}</h2>
-      {dl([(s, t['tbc']) for s in t['stats']], ' class="facts"')}
+      {dl([(k, v or t['tbc']) for k, v in t['stats']], ' class="facts"')}
+    </section>
+    <section class="works" id="works" aria-labelledby="h-works">
+      <h2 id="h-works">{e(t['works_h'])}</h2>
+      <p class="works__lead">{e(t['works_lead'])}</p>
+      {works_grid(t, a0, WORKS, ' works__grid--all')}
     </section>
     <section class="how" aria-labelledby="h-how">
       <h2 id="h-how">{e(t['steps_h'])}</h2>
@@ -381,7 +413,7 @@ def build(t):
 
 
 # фото без строки в credits.json не публикуем
-missing = [g for p in PLACES for g in shots(p) if Path(g).stem not in credits or not (SITE / g).exists()]
+missing = [g for p in PLACES for g in shots(p) if not (SITE / g).exists() or (p['kind'] == 'landmark' and Path(g).stem not in credits)]
 if missing:
     sys.exit(f"нет фото или автора: {missing}")
 for t in UI.values():

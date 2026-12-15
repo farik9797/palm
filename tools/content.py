@@ -11,15 +11,18 @@ CITIES = {
     "khiva":     {"en": "Khiva",     "ru": "Хива",      "flat": [60.3590, 41.3780], "tilt": [60.3592, 41.3782], "zoom": 15.4, "bounds": [[60.30, 41.34], [60.42, 41.42]], "photo": "img/itchan-kala.jpg"},
 }
 
+WORKS = [f"img/works-{i}.jpg" for i in range(1, 15)]   # фото прошлых работ от клиента, 14.12.2026 (7 спорных не взяты, см. PROGRESS)
+VIDEOS = [("bukhara", "zrNPBTzyc8I"), ("samarkand", "h1UH9gwl2KE"), ("samarkand", "B9GavSzElXM"), ("khiva", "w0pTLernv2g")]   # YouTube, ссылки от клиента
+
 OFFICE = {"lat": 39.760164, "lng": 64.446094, "photos": [f"img/office-{i}.jpg" for i in range(1, 8)]}  # фото и точка от клиента, 07.12.2026
 
 L = lambda name, facts, desc: {"name": name, "facts": facts, "desc": desc}
 
-def plot(slug, city, lng, lat, m2, ru_name, en_name, ru_desc, en_desc, building=False):
+def plot(slug, city, lng, lat, m2, ru_name, en_name, ru_desc, en_desc, building=False, photos=()):
     """Объект клиента: участок или здание. Площадь в м² (1 сотка = 100 м²), цена по запросу."""
     t_ru, t_en = ("Здание", "Building") if building else ("Земельный участок", "Land plot")
     sot = f"{m2 / 100:g}".replace(".", ",")
-    return {"slug": slug, "kind": "object", "city": city, "lng": lng, "lat": lat,
+    return {"slug": slug, "kind": "object", "city": city, "lng": lng, "lat": lat, "photos": list(photos),
             "en": L(en_name, [("Type", t_en), ("Area", f"{m2} m²"), ("Price", "on request")], en_desc),
             "ru": L(ru_name, [("Тип", t_ru), ("Площадь", f"{sot} сот., {m2} м²"), ("Стоимость", "по запросу")], ru_desc)}
 
@@ -61,6 +64,29 @@ PLACES = [
     plot("samarkand-9", "samarkand", 66.949206, 39.657315, 640, "Участок 640 м² в районе Динамо", "640 m² plot in the Dinamo area",
          "Участок напротив гостиницы «Alexandr». Сквозной, земля выкуплена в частную собственность. Рядом парковка на 10 автобусов. Подходит под гостиницу или клинику.",
          "A plot opposite the Alexandr hotel. It runs through the block, and the land is privately owned. There is parking for 10 coaches nearby. Suitable for a hotel or a clinic."),
+
+    # присланы 14.12.2026 (Telegram): Хива и ещё один участок в Бухаре; фото участков — снимки клиента с отмеченной границей
+    plot("bukhara-4", "bukhara", 64.425513, 39.773925, 200, "Участок 200 м² у мечети Мехтар-Амбар", "200 m² plot by the Mekhtar-Ambar Mosque",
+         "Участок в старом городе Бухары, напротив мечети Мехтар-Амбар.",
+         "A plot in the old town of Bukhara, opposite the Mekhtar-Ambar Mosque."),
+    plot("khiva-1", "khiva", 60.362305, 41.380425, 455, "Участок 455 м² в Ичан-Кале", "455 m² plot inside Itchan Kala",
+         "Участок внутри Ичан-Калы, исторического города-музея Хивы. Удобен под строительство гостиницы.",
+         "A plot inside Itchan Kala, the walled museum city of Khiva. A convenient site for building a hotel.", photos=["img/khiva-1.jpg"]),
+    plot("khiva-2", "khiva", 60.355652, 41.381031, 570, "Участок 570 м² у ворот Ичан-Калы", "570 m² plot by the Itchan Kala gate",
+         "Участок прямо напротив центральных ворот Ичан-Калы, в историческом центре Хивы. Удобное место для гостиницы: туристы проходят мимо.",
+         "A plot right opposite the main gate of Itchan Kala, in the historic centre of Khiva. A convenient site for a hotel, on the tourists' way.", photos=["img/khiva-2.jpg"]),
+    plot("khiva-3", "khiva", 60.359823, 41.380853, 200, "Участок 200 м² в Ичан-Кале", "200 m² plot inside Itchan Kala",
+         "Участок внутри Ичан-Калы, исторического города-музея Хивы.",
+         "A plot inside Itchan Kala, the walled museum city of Khiva.", photos=["img/khiva-3.jpg"]),
+    plot("khiva-4", "khiva", 60.361534, 41.374927, 400, "Участок 400 м² у стены Ичан-Калы", "400 m² plot by the Itchan Kala wall",
+         "Квадратный участок прямо под стеной Ичан-Калы. Хороший вариант под гостиницу.",
+         "A square plot right below the Itchan Kala wall. A good option for a hotel."),
+    plot("khiva-5", "khiva", 60.357850, 41.376252, 170, "Участок 170 м² в Ичан-Кале", "170 m² plot inside Itchan Kala",
+         "Участок внутри Ичан-Калы. Подходит под кухню или ресторан.",
+         "A plot inside Itchan Kala. Suitable for a kitchen or a restaurant."),
+    plot("khiva-6", "khiva", 60.361509, 41.375464, 175, "Участок 175 м² у стены Ичан-Калы", "175 m² plot by the Itchan Kala wall",
+         "Участок под стеной Ичан-Калы, слева от вторых ворот. Подходит под кухню или ресторан.",
+         "A plot below the Itchan Kala wall, to the left of the second gate. Suitable for a kitchen or a restaurant."),
 
     # --- Бухара ---
     {"slug": "ark", "kind": "landmark", "city": "bukhara", "lng": 64.4111, "lat": 39.7779, "gallery": 4,
@@ -208,7 +234,10 @@ UI = {
             "We act as the investor's local partner: we represent your interests, negotiate, hire contractors and run everything on the ground. You do not need to live in Uzbekistan to follow the project. You get reports: how the work is going, what was bought, how much was spent.",
             "We know the local property market and the prices of building materials, and we use that to keep the budget under control. We want a long-term partnership, which is only possible when the investor trusts the numbers in our reports.",
         ],
-        "stats": ["Founded", "Projects completed", "Legal entity", "Team"],
+        "stats": [("Construction team experience", "10 years"), ("Hotels built", "10, in Bukhara and Samarkand"), ("Founded", None), ("Legal entity", None)],
+        "works_h": "Our work", "works_lead": "Our construction team has 10 years of experience. Over this time it has built and handed over 10 hotels in Bukhara and Samarkand.",
+        "works_all": "All our work", "works_alt": "Hotel built by the Silk Road Heritage Partners team",
+        "videos_h": "The cities on video", "video_play": "Play video", "video_note": "Videos from YouTube. They load after you press play.",
         "about_photo": "Office or team photo coming soon",
         "tabs": [("overview", "Overview"), ("price", "Price"), ("photos", "Photos"), ("docs", "Documents"), ("location", "Location")],
         "tabs_label": "Property details", "price_note": "We share the price and terms of the deal on request.",
@@ -278,7 +307,10 @@ UI = {
             "Мы работаем местным партнёром инвестора: представляем его интересы, ведём переговоры, нанимаем подрядчиков и организуем всё на месте. Чтобы следить за проектом, жить в Узбекистане не нужно. Инвестор получает отчёты: как идут работы, что куплено, сколько потрачено.",
             "Мы знаем местный рынок недвижимости и цены на стройматериалы и за счёт этого держим бюджет под контролем. Нам интересно долгое сотрудничество, а оно возможно, только когда инвестор доверяет цифрам в наших отчётах.",
         ],
-        "stats": ["Год основания", "Реализовано проектов", "Юрлицо", "Команда"],
+        "stats": [("Опыт строительной команды", "10 лет"), ("Построено гостиниц", "10, в Бухаре и Самарканде"), ("Год основания", None), ("Юрлицо", None)],
+        "works_h": "Наши работы", "works_lead": "Нашей строительной команде 10 лет. За это время она построила и сдала 10 гостиниц в Бухаре и Самарканде.",
+        "works_all": "Все работы", "works_alt": "Гостиница, построенная командой Silk Road Heritage Partners",
+        "videos_h": "Города на видео", "video_play": "Смотреть видео", "video_note": "Видео с YouTube. Загружается, когда нажмёте «Смотреть».",
         "about_photo": "Здесь будет фото офиса или команды",
         "tabs": [("overview", "Обзор"), ("price", "Цена"), ("photos", "Фото"), ("docs", "Документы"), ("location", "Расположение")],
         "tabs_label": "Сведения об объекте", "price_note": "Цену и условия сделки сообщаем по запросу.",
