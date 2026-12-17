@@ -55,6 +55,7 @@ body { letter-spacing: -0.011em; }
 
 /* pins */
 .pin { display: grid; justify-items: center; padding: 0; border: 0; background: none; color: var(--color-ink); cursor: pointer; }
+.pin--landmark::after { content: ""; position: absolute; inset: -12px; } /* область нажатия 38 px вокруг точки 14 px */
 .pin__in { display: grid; justify-items: center; gap: var(--space-2xs); transition: transform 0.5s var(--ease-out), opacity 0.3s var(--ease-out); }
 .pin.is-up .pin__in { opacity: 0; transform: translateY(-18px); }
 .pin__tag { padding: var(--space-2xs) var(--space-sm); border-radius: var(--radius-pill); background: var(--color-paper); color: var(--color-ink); font-size: var(--text-xs); font-weight: 600; white-space: nowrap; box-shadow: var(--shadow-card); }
@@ -142,6 +143,7 @@ a.card__name:hover { color: var(--color-accent); }
 
 /* меню */
 .nav__links { display: flex; gap: var(--space-lg); margin: 0 auto 0 var(--space-md); padding: 0; list-style: none; }
+.nav__links a { display: inline-block; padding-block: var(--space-xs); }
 .nav__links a, .nav__menu a { color: var(--color-muted); font-size: var(--text-sm); text-decoration: none; transition: color 0.2s var(--ease-out); }
 .nav__links a:hover, .nav__links a[aria-current], .nav__menu a:hover, .nav__menu a[aria-current] { color: var(--color-ink); }
 .nav__menu { display: none; position: relative; margin-inline-start: auto; }
@@ -198,6 +200,12 @@ a.card__name:hover { color: var(--color-accent); }
 .services__list li { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--space-lg); padding-block: var(--space-lg); border-bottom: var(--rule-hair) solid var(--color-rule); }
 .services__list h3 { font-size: var(--text-lg); line-height: 1.25; }
 .services__list p { color: var(--color-ink-2); }
+.sec--lapis { background: var(--color-lapis); color: var(--color-lapis-ink); }
+.adv { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-xl); margin: var(--space-2xl) 0 0; padding: 0; list-style: none; counter-reset: adv; }
+.adv li { display: grid; align-content: start; gap: var(--space-sm); padding-top: var(--space-lg); border-top: var(--rule-hair) solid var(--color-lapis-rule); counter-increment: adv; }
+.adv li::before { content: "0" counter(adv); color: var(--color-lapis-muted); font-family: var(--font-display); font-size: var(--text-md); font-variant-numeric: tabular-nums; }
+.adv h3 { font-size: var(--text-lg); line-height: 1.25; }
+.adv p { color: var(--color-lapis-muted); }
 
 /* этапы: линия времени */
 .steps { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-lg); margin: var(--space-2xl) 0 0; padding: 0; list-style: none; counter-reset: step; }
@@ -249,7 +257,7 @@ a.card__name:hover { color: var(--color-accent); }
 .tile dl > div { display: flex; justify-content: space-between; gap: var(--space-md); padding-block: var(--space-xs); border-bottom: var(--rule-hair) solid var(--color-rule); }
 .tile dt { color: var(--color-muted); white-space: nowrap; }
 .tile dd { margin: 0; text-align: right; }
-.tile__map { position: relative; z-index: 2; justify-self: start; margin-top: var(--space-xs); color: var(--color-accent); font-size: var(--text-sm); font-weight: 500; text-decoration: none; }
+.tile__map { position: relative; z-index: 2; justify-self: start; margin-top: var(--space-xs); padding-block: var(--space-2xs); color: var(--color-accent); font-size: var(--text-sm); font-weight: 500; text-decoration: none; }
 .tile__map:hover { text-decoration: underline; }
 
 /* о компании */
@@ -383,6 +391,7 @@ a.card__name:hover { color: var(--color-accent); }
   .services, .company, .about { grid-template-columns: minmax(0, 1fr); gap: var(--space-xl); }
   .services__head { position: static; }
   .steps { grid-template-columns: minmax(0, 1fr); gap: var(--space-lg); }
+  .adv { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-lg); }
   .steps::before { top: 20px; bottom: 20px; left: 20px; right: auto; width: 2px; height: auto; }
   .steps li { grid-template-columns: 42px minmax(0, 1fr); column-gap: var(--space-md); }
   .steps li::before { grid-row: span 2; margin: 0; }
@@ -399,6 +408,7 @@ a.card__name:hover { color: var(--color-accent); }
       .nav__menu { display: block; }
       }
 @media (max-width: 48rem) {
+  .adv { grid-template-columns: minmax(0, 1fr); }
   .nav__in { gap: var(--space-sm); }
   .nav__mark { font-size: var(--text-md); }
   .nav .btn { display: none; }
