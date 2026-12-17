@@ -180,6 +180,7 @@ def build(t):
                   f'          {dl(facts(p, t))}\n'
                   f'          <a class="tile__map" href="./#pin={p["slug"]}">{t["on_map"]}</a>\n        </div>\n      </li>\n')
 
+    adv = "".join(f'<li><h3>{e(h)}</h3><p>{e(x)}</p></li>' for h, x in t["adv"])
     services = "".join(f'<li><h3>{e(h)}</h3><p>{e(x)}</p></li>' for h, x in t["services"])
     steps = "".join(f'<li><h3>{e(h)}</h3><p>{e(x)}</p></li>' for h, x in t["steps"])
     cities = "".join(
@@ -218,6 +219,13 @@ def build(t):
       <a class="btn btn--primary" href="contacts.html#form">{e(t['cta'])}</a>
     </div>
     <ul class="services__list">{services}</ul>
+  </div>
+</section>
+
+<section class="sec sec--lapis" aria-labelledby="h-adv">
+  <div class="container">
+    <h2 id="h-adv">{e(t['adv_h'])}</h2>
+    <ol class="adv">{adv}</ol>
   </div>
 </section>
 
@@ -352,6 +360,7 @@ def build(t):
     <section class="works" id="works" aria-labelledby="h-works">
       <h2 id="h-works">{e(t['works_h'])}</h2>
       <p class="works__lead">{e(t['works_lead'])}</p>
+      <p class="works__lead">{e(t['team_p'])}</p>
       {works_grid(t, a0, WORKS, ' works__grid--all')}
     </section>
     <section class="how" aria-labelledby="h-how">
